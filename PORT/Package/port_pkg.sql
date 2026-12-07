@@ -32,6 +32,8 @@ c_Fatal constant varchar2(50 char) := 'FATAL';
 		p_proc_version    in  varchar2
 	) ;
 
+  procedure UPDATE_AGING;
+  
   procedure sendmail(
       p_to in varchar2,
       p_cc in varchar2,

@@ -21,7 +21,7 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 
 	
 	procedure log_difference (
-		p_port_id     number,
+	p_port_id     number,
 	p_entity_id   number,
 	p_entity_name varchar2,
 	p_field       varchar2,
@@ -80,6 +80,30 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 			raise;
 	end port_log_error;
 
+	procedure UPDATE_AGING AS
+	/** updates aging and aging category for non-void open cases
+    2026.12.01 - 1.0 - Pragya Kapoor - create procedure
+    **/
+		V_AGE NUMBER;
+		V_AGING_CATEGORY VARCHAR2(50);
+		v_version varchar2(5 char) := '1.0';
+	BEGIN
+		FOR REC IN (
+			SELECT * FROM PORT WHERE IS_VOID_FLAG = 'N' AND PAYROLL_STATUS NOT LIKE 'Closed%')
+		LOOP 
+			select TO_DATE(SYSDATE,'MM/DD/YYYY') - to_date(REC.OVERPAYMENT_DATE, 'MM/DD/YYYY') into V_AGE from dual;
+			select case
+			when to_number(V_AGE) between 0 and 60 then '0-60'
+			when to_number(V_AGE) between 61 and 90 then '61-90'
+			when to_number(V_AGE) > 90 then '90+'
+			end INTO V_AGING_CATEGORY from dual;
+		
+			UPDATE PORT SET
+			AGING = V_AGE,
+			AGING_CATEGORY = V_AGING_CATEGORY
+			where port_id = rec.port_id;
+		END LOOP;
+	END UPDATE_AGING;
 
   procedure sendmail(
       p_to in varchar2,
@@ -193,7 +217,6 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 		v_error_message VARCHAR2(32767);
 		V_PORT_ID NUMBER;
 		V_TO VARCHAR2(500);
-		V_CC VARCHAR2(500);
 		v_created_count NUMBER := 0;
 		v_threshold_writeoff_count NUMBER := 0;
 	BEGIN
@@ -474,6 +497,9 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 			--Get compensation analyst
 			V_COMENSATION_ANALYST_EMAIL := UPPER(TRIM(v('APP_USER')));
 			
+			--Get Manager email address (TO)
+			select MANAGER_EMAIL_ADDRESS into V_TO from md_Employees where lower(EMP_EMAIL_ADDRESS) = TRIM(lower(V_COMENSATION_ANALYST_EMAIL));
+			
 			--Insert the RECORD
 			insert into port (
 				aging,
@@ -553,8 +579,8 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 			v_created_count := v_created_count + 1;
 			
 			port_pkg.sendmail(
-				p_to =>'pragya.kapoor@oracle.com',
-				p_cc => 'pragya.kapoor@oracle.com',
+				p_to => V_TO,
+				p_cc => TRIM(V_COMENSATION_ANALYST_EMAIL),
 				p_app_id => UPPER(TRIM(v('APP_ID'))),
 				p_app_name => 'PORT', 
 				p_header => 'PORT Incident Created',
@@ -836,8 +862,11 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 		V_LOB_WRITEOFF NUMBER;
 		V_PAYROLL_WRITEOFF NUMBER;
 		V_TO varchar2(500);
+		V_CC varchar2(500);
+		V_COMPENSATION_ANALYST VARCHAR2(500);
 		V_TEXT VARCHAR2(500);
-	
+		v_transaction_AMOUNT_usd NUMBER;
+		
 		-- Running balances for incidents included in this upload.
 		TYPE t_balance_map IS TABLE OF NUMBER INDEX BY VARCHAR2(100);
 		v_upload_balance t_balance_map;
@@ -1043,8 +1072,10 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 		LOOP
 			v_seq_id := rec.seq_id;
 			
-			--Fetch initial amount
-			SELECT INITIAL_GROSS_AMOUNT_LC INTO V_INITIAL_GROSS_AMOUNT_LC FROM PORT WHERE PORT_ID = REC.PORT_ID;   
+			--Fetch initial amount amd compensation analyst
+			SELECT INITIAL_GROSS_AMOUNT_LC, COMPENSATION_ANALYST_EMAIL 
+			INTO V_INITIAL_GROSS_AMOUNT_LC, V_COMPENSATION_ANALYST
+			FROM PORT WHERE PORT_ID = REC.PORT_ID;   
 			
 			--compute remaining amount for the incident
 			select 
@@ -1082,8 +1113,25 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 			
 			SELECT EX_RATE INTO V_EXCHANGE_RATE FROM MD_EXCHANGE_RATES EX WHERE CURRENCY_CODE3= V_CURRENCY_CODE AND V_OVERPAYMENT_DATE BETWEEN DATE_START AND DATE_STOP;
 	
+			--compute amount in USD
+			v_transaction_AMOUNT_usd := NVL(REC.TRANSACTION_AMOUNT_LC,0) / V_EXCHANGE_RATE;
+			
 			--Fetch V_TO
-			select MANAGER_EMAIL_ADDRESS into V_TO from md_Employees where UPPER(EMP_EMAIL_ADDRESS) =  UPPER(TRIM(v('APP_USER')));
+            IF REC.TRANSACTION_TYPE IN ('LOB write off', 'Payroll write off') and v_transaction_AMOUNT_usd <= 1000 THEN
+                V_TO := V_COMPENSATION_ANALYST;
+            ELSIF REC.TRANSACTION_TYPE IN ('LOB write off', 'Payroll write off') AND v_transaction_AMOUNT_usd > 1000 and v_transaction_AMOUNT_usd <= 10000 THEN 
+                select MANAGER_EMAIL_ADDRESS into V_TO from md_Employees where lower(EMP_EMAIL_ADDRESS) = lower(V_COMPENSATION_ANALYST);
+            ELSIF REC.TRANSACTION_TYPE IN ('LOB write off', 'Payroll write off') AND v_transaction_AMOUNT_usd > 10000 THEN 
+                V_TO := 'adrian.apostoleanu@oracle.com' ;
+            END IF;
+
+            --Set cc
+			V_CC := V_COMPENSATION_ANALYST;
+            IF LOWER(TRIM(V_TO)) = LOWER(TRIM(V_CC)) THEN 
+                V_CC:= NULL;
+            ELSE 
+                V_CC:= LOWER(TRIM(V_COMPENSATION_ANALYST));
+            END IF;			 
 	
 			insert into port_transaction (
 					port_id,
@@ -1105,22 +1153,22 @@ c_pkg_version constant varchar2(5 char) := '1.0';
 					V_EXCHANGE_RATE,
 					REC.RECOVERY_METHOD,
 					REC.TRANSACTION_AMOUNT_LC,
-					NVL(REC.TRANSACTION_AMOUNT_LC,0) / V_EXCHANGE_RATE,
+					v_transaction_AMOUNT_usd,
 					REC.TRANSACTION_COMMENTS,
 					TO_DATE(TRIM(rec.TRANSACTION_DATE), 'FXYYYY-MM-DD'),
 					REC.TRANSACTION_TYPE,
-					CASE WHEN REC.TRANSACTION_TYPE IN ('LOB write off', 'Payroll write off')  AND (NVL(REC.TRANSACTION_AMOUNT_LC,0) / V_EXCHANGE_RATE) > 1000  THEN 'Awaiting Approval' ELSE NULL end
+					CASE WHEN REC.TRANSACTION_TYPE IN ('LOB write off', 'Payroll write off')  AND v_transaction_AMOUNT_usd > 1000  THEN 'Awaiting Approval' ELSE NULL end
 				);
 				
 				IF REC.TRANSACTION_TYPE IN ('LOB write off', 'Payroll write off')  then
-					V_TEXT := CASE WHEN ( NVL(REC.TRANSACTION_AMOUNT_LC,0) / V_EXCHANGE_RATE) <= 1000 THEN
-								'A <b>'|| REC.TRANSACTION_TYPE ||'</b> of USD ' ||  NVL(REC.TRANSACTION_AMOUNT_LC,0) / V_EXCHANGE_RATE ||' has been added to the PORT incident <b>' || REC.PORT_ID || '</b>.'
-							WHEN ( NVL(REC.TRANSACTION_AMOUNT_LC,0) / V_EXCHANGE_RATE) > 1000 THEN
-								'A <b>'|| REC.TRANSACTION_TYPE ||'</b> of USD ' ||  NVL(REC.TRANSACTION_AMOUNT_LC,0) / V_EXCHANGE_RATE ||' has been added to the PORT incident <b>' || REC.PORT_ID || '</b>. Kindly review and approve/reject it.'
+					V_TEXT := CASE WHEN v_transaction_AMOUNT_usd <= 1000 THEN
+								'A <b>'|| REC.TRANSACTION_TYPE ||'</b> of USD ' ||  v_transaction_AMOUNT_usd ||' has been added to the PORT incident <b>' || REC.PORT_ID || '</b>.'
+							WHEN v_transaction_AMOUNT_usd > 1000 THEN
+								'A <b>'|| REC.TRANSACTION_TYPE ||'</b> of USD ' ||  v_transaction_AMOUNT_usd ||' has been added to the PORT incident <b>' || REC.PORT_ID || '</b>. Kindly review and approve/reject it.'
 							end;
 					port_pkg.sendmail(
-					p_to =>'pragya.kapoor@oracle.com',
-					p_cc => 'pragya.kapoor@oracle.com',
+					p_to => V_TO,
+					p_cc => V_CC,
 					p_app_id => TRIM(v('APP_ID')),
 					p_app_name => 'PORT', 
 					p_header => 'PORT: Write-Off Created',
