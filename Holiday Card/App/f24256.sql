@@ -33,18 +33,18 @@ prompt APPLICATION 24256 - HOLIDAY_CARD
 -- Application Export:
 --   Application:     24256
 --   Name:            HOLIDAY_CARD
---   Date and Time:   11:52 Thursday December 10, 2026
+--   Date and Time:   11:33 Thursday December 24, 2026
 --   Exported By:     PRAGYA.KAPOOR@ORACLE.COM
 --   Flashback:       0
 --   Export Type:     Application Export
---     Pages:                    125
---       Items:                  378
+--     Pages:                    127
+--       Items:                  383
 --       Computations:             6
---       Validations:            180
---       Processes:              215
---       Regions:                275
---       Buttons:                312
---       Dynamic Actions:        185
+--       Validations:            189
+--       Processes:              220
+--       Regions:                278
+--       Buttons:                318
+--       Dynamic Actions:        188
 --     Shared Components:
 --       Logic:
 --         Items:                  9
@@ -52,9 +52,10 @@ prompt APPLICATION 24256 - HOLIDAY_CARD
 --       Navigation:
 --         Lists:                  1
 --         Breadcrumbs:            1
+--           Entries:              1
 --       Security:
 --         Authentication:         7
---         Authorization:         16
+--         Authorization:         18
 --       User Interface:
 --         Themes:                 1
 --         Templates:
@@ -92,7 +93,7 @@ wwv_imp_workspace.create_flow(
 ,p_alias=>nvl(wwv_flow_application_install.get_application_alias,'HOLIDAY_CARD')
 ,p_page_view_logging=>'YES'
 ,p_page_protection_enabled_y_n=>'Y'
-,p_checksum_salt_last_reset_dt=>to_date('20261210111447','YYYYMMDDHH24MISS')
+,p_checksum_salt_last_reset_dt=>to_date('20261224113049','YYYYMMDDHH24MISS')
 ,p_bookmark_checksum_function=>'MD5'
 ,p_accept_old_checksums=>false
 ,p_max_session_length_sec=>288000
@@ -123,7 +124,8 @@ unistr('v2.9 - Andr\00E1s T\00F3th - 2022-03-31 --> SR-48752 change CSS Class fo
 ,p_proxy_server=>nvl(wwv_flow_application_install.get_proxy,'')
 ,p_no_proxy_domains=>nvl(wwv_flow_application_install.get_no_proxy_domains,'')
 ,p_flow_version=>'v2.9'
-,p_flow_status=>'AVAILABLE_W_EDIT_LINK'
+,p_flow_status=>'UNAVAILABLE'
+,p_flow_unavailable_text=>'This application is currently unavailable.'
 ,p_exact_substitutions_only=>'Y'
 ,p_referrer_policy=>'strict-origin-when-cross-origin'
 ,p_deep_linking=>'Y'
@@ -137,12 +139,12 @@ unistr('v2.9 - Andr\00E1s T\00F3th - 2022-03-31 --> SR-48752 change CSS Class fo
 ,p_substitution_string_01=>'HC_THEME'
 ,p_substitution_value_01=>'#WORKSPACE_IMAGES#theme'
 ,p_created_on=>wwv_flow_imp.dz('20220406110718Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261210111447Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261224113049Z')
 ,p_created_by=>'ANDRAS.A.TOTH@ORACLE.COM'
 ,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
 ,p_files_version=>7
-,p_version_scn=>'51387253533260'
+,p_version_scn=>'51511967278089'
 ,p_print_server_type=>'INSTANCE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'N'
@@ -11502,6 +11504,29 @@ wwv_flow_imp_shared.create_app_static_file(
 );
 end;
 /
+prompt --application/shared_components/security/authorizations/approvable_hr
+begin
+wwv_flow_imp_shared.create_security_scheme(
+ p_id=>wwv_flow_imp.id(29335120881356338)
+,p_name=>'Approvable_HR'
+,p_static_id=>'approvable-hr'
+,p_scheme_type=>'NATIVE_EXISTS'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'sql_query', wwv_flow_string.join(wwv_flow_t_varchar2(
+    'select 1 from Hc_Granted_Roles where user_id = :APP_USER ',
+    'and ROLE_CODE in (''HR'') ',
+    'AND USER_ID IN (SELECT UPPER(EMAIL_ADDRESS) FROM HC_ILLNESS_APPROVAL_HR where is_active =''Y'')',
+    '')))).to_clob
+,p_error_message=>'Access denied on this page: &APP_PAGE_ID.'
+,p_version_scn=>'SH256:rVbXf4ILa15CJd2toN7rAbX5KFku8CNEV5RrjLmYlQ8'
+,p_caching=>'BY_USER_BY_SESSION'
+,p_created_on=>wwv_flow_imp.dz('20261215192234Z')
+,p_updated_on=>wwv_flow_imp.dz('20261222094814Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+end;
+/
 prompt --application/shared_components/security/authorizations/available_on_test_only
 begin
 wwv_flow_imp_shared.create_security_scheme(
@@ -11735,6 +11760,27 @@ wwv_flow_imp_shared.create_security_scheme(
 ,p_error_message=>'Access denied on this page: &APP_PAGE_ID.'
 ,p_version_scn=>'1'
 ,p_caching=>'BY_USER_BY_SESSION'
+);
+end;
+/
+prompt --application/shared_components/security/authorizations/is_emp_mgr_hr
+begin
+wwv_flow_imp_shared.create_security_scheme(
+ p_id=>wwv_flow_imp.id(867499576690344985)
+,p_name=>'is_EMP+MGR + HR'
+,p_static_id=>'is-emp-mgr-hr'
+,p_scheme_type=>'NATIVE_EXISTS'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'sql_query', wwv_flow_string.join(wwv_flow_t_varchar2(
+    'select 1 from Hc_Granted_Roles where user_id = :APP_USER and ROLE_CODE in (''MGR'',''EMP'', ''HR'')',
+    '')))).to_clob
+,p_error_message=>'Access denied on this page: &APP_PAGE_ID.'
+,p_version_scn=>'SH256:8v9KCylTqbgxrLIEul4cjdEEle9kpgdhvfV2fZu_6dw'
+,p_caching=>'BY_USER_BY_SESSION'
+,p_created_on=>wwv_flow_imp.dz('20261222065400Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224112326Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 end;
 /
@@ -13392,6 +13438,17 @@ wwv_flow_imp_shared.create_menu(
  p_id=>wwv_flow_imp.id(37900080988013858085)
 ,p_name=>' Breadcrumb'
 ,p_static_id=>'breadcrumb'
+);
+wwv_flow_imp_shared.create_menu_option(
+ p_id=>wwv_flow_imp.id(25255393299549600)
+,p_short_name=>'Illness Pending Requests'
+,p_static_id=>'illness-pending-requests'
+,p_link=>'f?p=&APP_ID.:42:&APP_SESSION.::&DEBUG.:::'
+,p_page_id=>42
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 end;
 /
@@ -48156,6 +48213,1203 @@ wwv_flow_imp_page.create_page_da_action(
 );
 end;
 /
+prompt --application/pages/page_00042
+begin
+wwv_flow_imp_page.create_page(
+ p_id=>42
+,p_name=>'Illness Pending Requests'
+,p_alias=>'ILLNESS-PENDING-REQUESTS'
+,p_step_title=>'Illness Pending Requests'
+,p_reload_on_submit=>'A'
+,p_warn_on_unsaved_changes=>'N'
+,p_autocomplete_on_off=>'ON'
+,p_step_template=>wwv_flow_imp.id(88708385967348268)
+,p_page_template_options=>'#DEFAULT#'
+,p_required_role=>wwv_flow_imp.id(29335120881356338)
+,p_help_text=>'No help is available for this page.'
+,p_page_component_map=>'01'
+,p_created_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261222184914Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(25254744316549599)
+,p_plug_name=>'Breadcrumb'
+,p_static_id=>'breadcrumb'
+,p_region_template_options=>'#DEFAULT#:t-BreadcrumbRegion--useBreadcrumbTitle'
+,p_component_template_options=>'#DEFAULT#'
+,p_plug_template=>wwv_flow_imp.id(88746918316348287)
+,p_plug_display_sequence=>10
+,p_plug_display_point=>'REGION_POSITION_01'
+,p_plug_item_display_point=>'ABOVE'
+,p_menu_id=>wwv_flow_imp.id(37900080988013858085)
+,p_plug_source_type=>'NATIVE_BREADCRUMB'
+,p_menu_template_id=>wwv_flow_imp.id(88790439251348314)
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(51885365499120901824)
+,p_name=>'Pending Requests : '
+,p_static_id=>'pending-requests'
+,p_template=>wwv_flow_imp.id(88737550586348282)
+,p_display_sequence=>10
+,p_region_template_options=>'#DEFAULT#:js-showMaximizeButton:t-Region--accent6:t-Region--noBorder:t-Region--scrollBody'
+,p_source_type=>'NATIVE_TABFORM'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select ',
+'pr."ID_PK",',
+'pr."ID",',
+'pr."ID_PK" ID_PK_DISPLAY,',
+'pr."START_DATE",',
+'pr."END_DATE",',
+'pr."REQ_TYPE",',
+'pr."TYPE_DESCRIPTION",',
+'pr."DATE_CREATED",',
+'pr."REASON",',
+'pr."STATUS_CODE",',
+'pr.COMPANY_ID,',
+'pr.USER_ID,',
+'En.Last_Name||'' ''||First_Name Emp_Name,',
+'pr."ID" EDIT',
+'from HC_PENDING_REQUESTS_VW Pr, Hc_Company_Employees E, Hc_Employees EN',
+'WHERE E.Company_Id = Pr.Company_Id AND',
+'      E.User_Id = Pr.User_Id AND',
+'      EN.User_Id = E.User_Id',
+'and :P42_USER = :APP_USER',
+'and EXISTS(SELECT * FROM Hc_Request_Detail Rd ',
+'                   WHERE Rd.Req_Id = pr.Id AND ',
+'                    rd.type_code = ''I'')  -- SR 188338',
+''))
+,p_query_row_template=>wwv_flow_imp.id(88761823561348295)
+,p_query_num_rows=>15
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_query_show_nulls_as=>'(null)'
+,p_query_no_data_found=>'No data found.'
+,p_query_num_rows_type=>'ROW_RANGES_IN_SELECT_LIST'
+,p_query_row_count_max=>5000
+,p_pagination_display_position=>'BOTTOM_RIGHT'
+,p_break_type_flag=>'DEFAULT_BREAK_FORMATTING'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'Y'
+,p_created_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_updated_on=>wwv_flow_imp.dz('20261222094557Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25247049600549563)
+,p_query_column_id=>11
+,p_column_alias=>'COMPANY_ID'
+,p_column_display_sequence=>13
+,p_hidden_column=>'Y'
+,p_column_width=>16
+,p_derived_column=>'N'
+,p_updated_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25247495542549564)
+,p_query_column_id=>8
+,p_column_alias=>'DATE_CREATED'
+,p_column_display_sequence=>10
+,p_column_heading=>'Date Created :'
+,p_disable_sort_column=>'N'
+,p_column_width=>7
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25247933988549565)
+,p_query_column_id=>14
+,p_column_alias=>'EDIT'
+,p_column_display_sequence=>14
+,p_column_heading=>'View Detail : '
+,p_column_link=>'f?p=&APP_ID.:119:&SESSION.::&DEBUG.:RP,119:P119_REQ_ID:#ID#'
+,p_column_linktext=>'<img src="#WORKSPACE_IMAGES#theme/calendar.gif" alt="">'
+,p_column_link_attr=>'id="callModalDialog#ID#"'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25248326994549565)
+,p_query_column_id=>13
+,p_column_alias=>'EMP_NAME'
+,p_column_display_sequence=>4
+,p_column_heading=>'Employee : '
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25248737408549566)
+,p_query_column_id=>5
+,p_column_alias=>'END_DATE'
+,p_column_display_sequence=>7
+,p_column_heading=>'End Date :'
+,p_disable_sort_column=>'N'
+,p_column_width=>7
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25249116673549566)
+,p_query_column_id=>2
+,p_column_alias=>'ID'
+,p_column_display_sequence=>2
+,p_column_heading=>'Id :'
+,p_disable_sort_column=>'N'
+,p_column_width=>16
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190904Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25249495921549567)
+,p_query_column_id=>1
+,p_column_alias=>'ID_PK'
+,p_column_display_sequence=>1
+,p_disable_sort_column=>'N'
+,p_hidden_column=>'Y'
+,p_display_as=>'HIDDEN'
+,p_column_width=>16
+,p_pk_col_source_type=>'T'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25249856023549567)
+,p_query_column_id=>3
+,p_column_alias=>'ID_PK_DISPLAY'
+,p_column_display_sequence=>3
+,p_hidden_column=>'Y'
+,p_column_width=>16
+,p_derived_column=>'N'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25250286730549568)
+,p_query_column_id=>9
+,p_column_alias=>'REASON'
+,p_column_display_sequence=>11
+,p_column_heading=>'Reason :'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_display_as=>'TEXT'
+,p_lov_show_nulls=>'NO'
+,p_column_width=>50
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25250687082549568)
+,p_query_column_id=>6
+,p_column_alias=>'REQ_TYPE'
+,p_column_display_sequence=>8
+,p_hidden_column=>'Y'
+,p_column_width=>2
+,p_derived_column=>'N'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25251049445549568)
+,p_query_column_id=>4
+,p_column_alias=>'START_DATE'
+,p_column_display_sequence=>6
+,p_column_heading=>'Start Date :'
+,p_disable_sort_column=>'N'
+,p_column_width=>7
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25251494830549569)
+,p_query_column_id=>10
+,p_column_alias=>'STATUS_CODE'
+,p_column_display_sequence=>12
+,p_column_heading=>'Status : '
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_display_as=>'SELECT_LIST_FROM_LOV'
+,p_named_lov=>wwv_flow_imp.id(37892205639360253209)
+,p_lov_show_nulls=>'NO'
+,p_column_width=>12
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25251883783549569)
+,p_query_column_id=>7
+,p_column_alias=>'TYPE_DESCRIPTION'
+,p_column_display_sequence=>9
+,p_column_heading=>'Type :'
+,p_disable_sort_column=>'N'
+,p_column_width=>7
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25252272273549569)
+,p_query_column_id=>12
+,p_column_alias=>'USER_ID'
+,p_column_display_sequence=>5
+,p_hidden_column=>'Y'
+,p_column_width=>16
+,p_derived_column=>'N'
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(25252766293549570)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(51885365499120901824)
+,p_button_name=>'CANCEL'
+,p_static_id=>'cancel'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>wwv_flow_imp.id(88789685652348314)
+,p_button_image_alt=>'Cancel'
+,p_button_position=>'CLOSE'
+,p_button_redirect_url=>'f?p=&APP_ID.:42:&SESSION.::&DEBUG.:::'
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(25253137866549576)
+,p_button_sequence=>30
+,p_button_plug_id=>wwv_flow_imp.id(51885365499120901824)
+,p_button_name=>'SUBMIT'
+,p_static_id=>'submit'
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>wwv_flow_imp.id(88789685652348314)
+,p_button_image_alt=>'Save'
+,p_button_position=>'CHANGE'
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(25256655229549617)
+,p_branch_action=>'f?p=&APP_ID.:42:&SESSION.::&DEBUG.:RP::&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>1
+,p_save_state_before_branch_yn=>'Y'
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(51885365561601809647)
+,p_name=>'P42_USER'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(51885365499120901824)
+,p_item_default=>':USER'
+,p_item_default_type=>'EXPRESSION'
+,p_item_default_language=>'PLSQL'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_encrypt_session_state_yn=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(25255671435549610)
+,p_name=>'Open_Detail'
+,p_static_id=>'open-detail'
+,p_event_sequence=>10
+,p_triggering_element_type=>'JQUERY_SELECTOR'
+,p_triggering_element=>'a[id^=callModalDialog]'
+,p_bind_type=>'bind'
+,p_execution_type=>'IMMEDIATE'
+,p_bind_event_type=>'click'
+,p_display_when_type=>'NEVER'
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(25256076536549614)
+,p_event_id=>wwv_flow_imp.id(25255671435549610)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_static_id=>'native-javascript-code'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'js_code', wwv_flow_string.join(wwv_flow_t_varchar2(
+    '/* based on idea http://apex.oracle.com/pls/apex/f?p=45420:2:2876226872824894:::::*/',
+    '/* prevent default behaviour on click */',
+    'var e = this.browserEvent;',
+    'e.preventDefault();',
+    '/* Find page link */',
+    'var link;',
+    'if (this.triggeringElement.tagName==''A'') {',
+    '   link = this.triggeringElement.href;',
+    '   if(link.indexOf(''redirect'')>0)',
+    '   {',
+    '     link = link.match(/(redirect\((\''|\"))([^\''\)|\"\)]*)/)[3];',
+    '   }',
+    '} else if (this.triggeringElement.tagName==''BUTTON'') {',
+    '/* used if template button is real button*/',
+    '   link = this.triggeringElement.title;',
+    '}',
+    '/* Trigger JQuery UI dialog */',
+    'var horizontalPadding = 10;',
+    'var verticalPadding = 1;',
+    '$(''<iframe id="modalDialog" scrolling="no" marginwidth="0" marginheight="0" frameborder="0" vspace="0" hspace="0" src="'' + link + ''" />'').dialog({',
+    '   title: "Request Details",',
+    '   autoOpen: true,',
+    '   width: 500,',
+    '   height: 400,',
+    '   modal: true,',
+    '   position: ''top'',',
+    '   close: function(event, ui) { $(this).remove();},',
+    '   overlay: {',
+    '       opacity: 0.5,',
+    '       background: "black"}',
+    '}).width(500 - horizontalPadding).height(400 - verticalPadding);',
+    'return false;  ')))).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(25254361209549595)
+,p_process_sequence=>10
+,p_process_point=>'AFTER_SUBMIT'
+,p_region_id=>wwv_flow_imp.id(51885365499120901824)
+,p_process_type=>'NATIVE_TABFORM_UPDATE'
+,p_process_name=>'ApplyMRU'
+,p_static_id=>'applymru'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'primary_key_column', 'ID_PK',
+  'table_name', 'HC_PENDING_REQUESTS_VW')).to_clob
+,p_process_error_message=>'Unable to process update.'
+,p_process_when_button_id=>wwv_flow_imp.id(25253137866549576)
+,p_process_when_type=>'NEVER'
+,p_process_success_message=>'#MRU_COUNT# Request(s) processed.'
+,p_internal_uid=>13993142023536359716
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(25253964674549594)
+,p_process_sequence=>20
+,p_process_point=>'AFTER_SUBMIT'
+,p_region_id=>wwv_flow_imp.id(51885365499120901824)
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'ApplyMRU'
+,p_static_id=>'applymru_1'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'DECLARE',
+'    l_locked_id        hc_requests.id%TYPE;',
+'BEGIN',
+'    SELECT id INTO l_locked_id',
+'    FROM hc_requests WHERE id = :ID_PK',
+'    FOR UPDATE NOWAIT;',
+'',
+'    UPDATE hc_request_detail rd',
+'       SET reason      = TRIM(:REASON),',
+'           status_code = :STATUS_CODE,',
+'           comments = ''Illness actioned by HR ''|| sysdate',
+'     WHERE rd.req_id = :ID_PK',
+'       AND rd.status_code = ''P''',
+'       AND EXISTS (',
+'           SELECT 1',
+'             FROM hc_company_employees ce',
+'             JOIN hc_employees e',
+'               ON e.user_id = ce.user_id',
+'            WHERE ce.company_id = rd.company_id',
+'              AND ce.user_id = rd.user_id',
+'       )',
+'       and not exists (',
+'        select 1 from hc_request_detail x',
+'        where x.req_id = rd.req_id',
+'       and (x.type_code is null or x.type_code != ''I'')',
+'        );',
+'',
+'        if sql%rowcount = 0 then',
+'            raise_application_error(-20075, ''No pending request was updated. Refresh the queue and try again.'');',
+'        end if;',
+'',
+'     Hc_Apex_Pck.PostApproval(',
+'            ReqId     => l_locked_id,',
+'            OldStatus => Hc_Requests_Pck.DayPendingStatus,',
+'            NewStatus => :STATUS_CODE',
+'        );',
+'END;',
+'',
+'        '))
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'Unable to process update.'
+,p_process_when_button_id=>wwv_flow_imp.id(25253137866549576)
+,p_process_success_message=>'Request(s) processed.'
+,p_internal_uid=>13993141627001359715
+,p_created_on=>wwv_flow_imp.dz('20261215190905Z')
+,p_updated_on=>wwv_flow_imp.dz('20261222184914Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+end;
+/
+prompt --application/pages/page_00043
+begin
+wwv_flow_imp_page.create_page(
+ p_id=>43
+,p_name=>'Cancel Illness Booked Days'
+,p_alias=>'CANCEL-ILLNESS-BOOKED-DAYS'
+,p_page_mode=>'MODAL'
+,p_step_title=>'Cancel Illness Booked Days'
+,p_reload_on_submit=>'A'
+,p_warn_on_unsaved_changes=>'N'
+,p_autocomplete_on_off=>'ON'
+,p_javascript_code=>'var htmldb_delete_message=''"DELETE_CONFIRM_MSG"'';'
+,p_step_template=>wwv_flow_imp.id(88704037223348266)
+,p_page_template_options=>'#DEFAULT#'
+,p_required_role=>wwv_flow_imp.id(21030254135951073457)
+,p_page_component_map=>'01'
+,p_created_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261224082923Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(53093285237710885373)
+,p_name=>'Cancel Illness Booked Days'
+,p_static_id=>'cancel-booked-days'
+,p_template=>wwv_flow_imp.id(88737550586348282)
+,p_display_sequence=>15
+,p_region_template_options=>'#DEFAULT#:t-Region--removeHeader js-removeLandmark:t-Region--scrollBody'
+,p_display_point=>'BODY_3'
+,p_source_type=>'NATIVE_TABFORM'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select ',
+'"ID_PK",',
+'"REQ_ID",',
+'"ID_PK" ID_PK_DISPLAY,',
+'"COMPANY_ID",',
+'"USER_ID",',
+'"DAY_REQ",',
+'"PEDIOD_CODE",',
+'"TYPE_CODE",',
+'"DESCRIPTION",',
+'"STATUS_CODE",',
+'"NR_HOURS"',
+'from "#OWNER#"."HC_CANCEL_BOOKED_DAYS_VW"',
+'WHERE Company_Id = :P43_COMPANY_ID AND',
+'      User_Id = :P43_USER_ID AND',
+'      To_Char(Day_Req, ''YYYY'') = :P43_YEAR AND',
+'      Status_Code =''A''',
+'      and type_code = ''I'' --Only illness requests',
+'      and (User_id = :APP_USER or hc_auth_pkg.is_HR(:APP_USER)=''Y'')',
+'order by "DAY_REQ", "DESCRIPTION"',
+'',
+''))
+,p_display_when_condition=>':P43_USER_ID = :APP_USER or hc_auth_pkg.is_HR(:APP_USER)=''Y'''
+,p_display_when_cond2=>'SQL'
+,p_display_condition_type=>'EXPRESSION'
+,p_ajax_enabled=>'Y'
+,p_lazy_loading=>false
+,p_query_row_template=>wwv_flow_imp.id(88761823561348295)
+,p_query_num_rows=>10
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_query_show_nulls_as=>'(null)'
+,p_query_no_data_found=>'No data found.'
+,p_query_num_rows_type=>'ROW_RANGES_IN_SELECT_LIST'
+,p_query_row_count_max=>500
+,p_pagination_display_position=>'BOTTOM_RIGHT'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'Y'
+,p_created_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082923Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232554929572460356)
+,p_query_column_id=>12
+,p_column_alias=>'CHECK$01'
+,p_column_display_sequence=>1
+,p_column_heading=>'&nbsp;'
+,p_display_as=>'CHECKBOX'
+,p_derived_column=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232555315590460356)
+,p_query_column_id=>4
+,p_column_alias=>'COMPANY_ID'
+,p_column_display_sequence=>5
+,p_hidden_column=>'Y'
+,p_display_as=>'HIDDEN'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232555716282460357)
+,p_query_column_id=>6
+,p_column_alias=>'DAY_REQ'
+,p_column_display_sequence=>7
+,p_column_heading=>'Day :'
+,p_column_format=>'dd-mm-yyyy'
+,p_heading_alignment=>'LEFT'
+,p_display_as=>'DISPLAY_AND_SAVE'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232556050590460357)
+,p_query_column_id=>9
+,p_column_alias=>'DESCRIPTION'
+,p_column_display_sequence=>10
+,p_column_heading=>'Type : '
+,p_heading_alignment=>'LEFT'
+,p_display_as=>'DISPLAY_AND_SAVE'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232556528114460357)
+,p_query_column_id=>1
+,p_column_alias=>'ID_PK'
+,p_column_display_sequence=>2
+,p_hidden_column=>'Y'
+,p_display_as=>'HIDDEN'
+,p_pk_col_source_type=>'T'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232556911353460357)
+,p_query_column_id=>3
+,p_column_alias=>'ID_PK_DISPLAY'
+,p_column_display_sequence=>4
+,p_hidden_column=>'Y'
+,p_derived_column=>'N'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232557295506460358)
+,p_query_column_id=>11
+,p_column_alias=>'NR_HOURS'
+,p_column_display_sequence=>12
+,p_column_heading=>'Hours :'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232557689221460358)
+,p_query_column_id=>7
+,p_column_alias=>'PEDIOD_CODE'
+,p_column_display_sequence=>8
+,p_column_heading=>'Period : '
+,p_heading_alignment=>'LEFT'
+,p_display_as=>'DISPLAY_AND_SAVE'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232558120873460358)
+,p_query_column_id=>2
+,p_column_alias=>'REQ_ID'
+,p_column_display_sequence=>3
+,p_hidden_column=>'Y'
+,p_display_as=>'HIDDEN'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232558485571460359)
+,p_query_column_id=>10
+,p_column_alias=>'STATUS_CODE'
+,p_column_display_sequence=>11
+,p_column_heading=>'Status : '
+,p_heading_alignment=>'LEFT'
+,p_display_as=>'TEXT_FROM_LOV_ESC'
+,p_named_lov=>wwv_flow_imp.id(37892851551031648524)
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232558884449460359)
+,p_query_column_id=>8
+,p_column_alias=>'TYPE_CODE'
+,p_column_display_sequence=>9
+,p_hidden_column=>'Y'
+,p_display_as=>'HIDDEN'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(1232559271397460359)
+,p_query_column_id=>5
+,p_column_alias=>'USER_ID'
+,p_column_display_sequence=>6
+,p_hidden_column=>'Y'
+,p_display_as=>'HIDDEN'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(1232559797614460359)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(53093285237710885373)
+,p_button_name=>'CANCEL'
+,p_static_id=>'cancel'
+,p_button_action=>'DEFINED_BY_DA'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>wwv_flow_imp.id(88789685652348314)
+,p_button_image_alt=>'Close'
+,p_button_position=>'CLOSE'
+,p_warn_on_unsaved_changes=>null
+,p_created_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(1232560221565460363)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_imp.id(53093285237710885373)
+,p_button_name=>'MULTI_ROW_DELETE'
+,p_static_id=>'multi-row-delete'
+,p_button_action=>'REDIRECT_URL'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>wwv_flow_imp.id(88789685652348314)
+,p_button_image_alt=>'Cancel Day(s)'
+,p_button_position=>'DELETE'
+,p_button_redirect_url=>'javascript:apex.confirm(htmldb_delete_message,''MULTI_ROW_DELETE'');'
+,p_button_execute_validations=>'N'
+,p_created_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(1232560594292460364)
+,p_button_sequence=>30
+,p_button_plug_id=>wwv_flow_imp.id(53093285237710885373)
+,p_button_name=>'SUBMIT'
+,p_static_id=>'submit'
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>wwv_flow_imp.id(88789685652348314)
+,p_button_image_alt=>'Submit'
+,p_button_position=>'CHANGE'
+,p_button_condition_type=>'NEVER'
+,p_created_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082732Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_branch(
+ p_id=>wwv_flow_imp.id(1232568326469460407)
+,p_branch_name=>'Go To Page 123'
+,p_branch_action=>'f?p=&APP_ID.:43:&SESSION.&success_msg=#SUCCESS_MSG#'
+,p_branch_point=>'AFTER_PROCESSING'
+,p_branch_type=>'REDIRECT_URL'
+,p_branch_sequence=>1
+,p_save_state_before_branch_yn=>'Y'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(53093379349280205340)
+,p_name=>'P43_COMPANY_ID'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(53093285237710885373)
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_encrypt_session_state_yn=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(38288557224975337414)
+,p_name=>'P43_REQUEST_ID'
+,p_item_sequence=>40
+,p_item_plug_id=>wwv_flow_imp.id(53093285237710885373)
+,p_use_cache_before_default=>'NO'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_encrypt_session_state_yn=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(53093378746117176244)
+,p_name=>'P43_USER_ID'
+,p_item_sequence=>20
+,p_item_plug_id=>wwv_flow_imp.id(53093285237710885373)
+,p_item_default=>':APP_USER'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_encrypt_session_state_yn=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(53093378925816179819)
+,p_name=>'P43_YEAR'
+,p_item_sequence=>30
+,p_item_plug_id=>wwv_flow_imp.id(53093285237710885373)
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_HIDDEN'
+,p_encrypt_session_state_yn=>'N'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232562760371460378)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'COMPANY_ID must be numeric'
+,p_static_id=>'company-id-must-be-numeric'
+,p_validation_sequence=>40
+,p_validation=>'COMPANY_ID'
+,p_validation_type=>'ITEM_IS_NUMERIC'
+,p_error_message=>'#COLUMN_HEADER# must be numeric.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'COMPANY_ID'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232562405984460377)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'COMPANY_ID not null'
+,p_static_id=>'company-id-not-null'
+,p_validation_sequence=>40
+,p_validation=>'COMPANY_ID'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'#COLUMN_HEADER# must have a value.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'COMPANY_ID'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232564023267460379)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'DAY_REQ must be a valid date'
+,p_static_id=>'day-req-must-be-a-valid-date'
+,p_validation_sequence=>60
+,p_validation=>'DAY_REQ'
+,p_validation_type=>'ITEM_IS_DATE'
+,p_error_message=>'#COLUMN_HEADER# must be a valid date.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'DAY_REQ'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232563635188460379)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'DAY_REQ not null'
+,p_static_id=>'day-req-not-null'
+,p_validation_sequence=>60
+,p_validation=>'DAY_REQ'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'#COLUMN_HEADER# must have a value.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'DAY_REQ'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232565176933460381)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'DESCRIPTION not null'
+,p_static_id=>'description-not-null'
+,p_validation_sequence=>90
+,p_validation=>'DESCRIPTION'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'#COLUMN_HEADER# must have a value.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'DESCRIPTION'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232564411614460379)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'PEDIOD_CODE not null'
+,p_static_id=>'pediod-code-not-null'
+,p_validation_sequence=>70
+,p_validation=>'PEDIOD_CODE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'#COLUMN_HEADER# must have a value.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'PEDIOD_CODE'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232565586224460381)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'STATUS_CODE not null'
+,p_static_id=>'status-code-not-null'
+,p_validation_sequence=>100
+,p_validation=>'STATUS_CODE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'#COLUMN_HEADER# must have a value.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'STATUS_CODE'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232564770458460380)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'TYPE_CODE not null'
+,p_static_id=>'type-code-not-null'
+,p_validation_sequence=>80
+,p_validation=>'TYPE_CODE'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'#COLUMN_HEADER# must have a value.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'TYPE_CODE'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(1232563232974460378)
+,p_tabular_form_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_validation_name=>'USER_ID not null'
+,p_static_id=>'user-id-not-null'
+,p_validation_sequence=>50
+,p_validation=>'USER_ID'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'#COLUMN_HEADER# must have a value.'
+,p_when_button_pressed=>wwv_flow_imp.id(1232560594292460364)
+,p_associated_column=>'USER_ID'
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(1232567313946460401)
+,p_name=>'Close Dialog'
+,p_static_id=>'close-dialog'
+,p_event_sequence=>10
+,p_triggering_element_type=>'BUTTON'
+,p_triggering_button_id=>wwv_flow_imp.id(1232559797614460359)
+,p_bind_type=>'bind'
+,p_execution_type=>'IMMEDIATE'
+,p_bind_event_type=>'click'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(1232567652442460404)
+,p_event_id=>wwv_flow_imp.id(1232567313946460401)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_static_id=>'native-dialog-close'
+,p_action=>'NATIVE_DIALOG_CLOSE'
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(1232566746870460386)
+,p_process_sequence=>40
+,p_process_point=>'AFTER_SUBMIT'
+,p_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_process_type=>'NATIVE_TABFORM_DELETE'
+,p_process_name=>'ApplyMRD'
+,p_static_id=>'applymrd'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'primary_key_column', 'ID_PK',
+  'table_name', 'HC_CANCEL_BOOKED_DAYS_VW')).to_clob
+,p_process_error_message=>'Unable to process delete.'
+,p_process_when=>'MULTI_ROW_DELETE'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
+,p_process_success_message=>'#MRD_COUNT# row(s) deleted.'
+,p_internal_uid=>15200454409197270507
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(1232566345365460385)
+,p_process_sequence=>20
+,p_process_point=>'AFTER_SUBMIT'
+,p_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_process_type=>'NATIVE_TABFORM_UPDATE'
+,p_process_name=>'ApplyMRU'
+,p_static_id=>'applymru'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'primary_key_column', 'ID_PK',
+  'table_name', 'HC_CANCEL_BOOKED_DAYS_VW')).to_clob
+,p_process_error_message=>'Unable to process update.'
+,p_process_when_button_id=>wwv_flow_imp.id(1232560594292460364)
+,p_process_success_message=>'#MRU_COUNT# row(s) updated, #MRI_COUNT# row(s) inserted.'
+,p_internal_uid=>15200454007692270506
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(1232566029975460383)
+,p_process_sequence=>50
+,p_process_point=>'AFTER_SUBMIT'
+,p_region_id=>wwv_flow_imp.id(53093285237710885373)
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Create Request'
+,p_static_id=>'create-request'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'DECLARE',
+'  -- Types',
+'  TYPE reqlist_t  IS TABLE OF NUMBER; ',
+'  -- Variables',
+'  l_user_id       VARCHAR2 (2000);',
+'  l_company_id    NUMBER;',
+'  l_year          VARCHAR2 (100);',
+'  l_id_pk         VARCHAR2 (2000);',
+'  l_nr_hours      NUMBER;',
+'  --',
+'  l_req_lists     reqlist_t:= reqlist_t();',
+'  --',
+'  l_req_id        NUMBER;',
+'  --',
+'  l_type_code     Hc_Request_Detail.type_code%TYPE;',
+'  l_day_req       Hc_Request_Detail.day_req%TYPE;',
+'  l_period_code   Hc_Request_Detail.pediod_code%TYPE;',
+'  --',
+'  j               NUMBER;',
+'  --',
+'  l_cnt           NUMBER;',
+'  v_request_code varchar2(10);',
+'  v_notification_email VARCHAR2(30000);',
+'',
+'BEGIN',
+'   l_user_id   := :P43_USER_ID;',
+'   l_company_id:= :P43_COMPANY_ID;',
+'   l_year      := :P43_YEAR;',
+'   ',
+'   FOR i IN 1 .. APEX_APPLICATION.G_F01.COUNT  ',
+'   LOOP  ',
+'      j:= APEX_APPLICATION.G_F01(i);',
+'      ',
+'      IF APEX_APPLICATION.G_F02(j) IS NOT NULL  ',
+'      THEN  ',
+'         l_id_pk:= APEX_APPLICATION.G_F02(j);',
+'         --INSERT INTO test VALUES(''Cancel days for 1- : ''||l_id_pk);',
+'         --COMMIT;',
+'         --',
+'         l_type_code  := APEX_APPLICATION.G_F08(j);',
+'         l_day_req    := APEX_APPLICATION.G_F06(j);',
+'         l_period_code:= APEX_APPLICATION.G_F07(j);',
+'         --',
+'         BEGIN',
+'              SELECT B.Nr_Hours ',
+'                INTO l_nr_hours',
+'                FROM Hc_Booked_Days b',
+'               WHERE b.company_id  = l_company_id',
+'                 AND b.user_id     = l_user_id',
+'                 AND b.type_code   = l_type_code',
+'                 AND b.day_req     = l_day_req',
+'                 AND b.pediod_code = l_period_code',
+'                 AND b.status_code = ''P''',
+'                 AND B.Company_Id||''#''||B.User_Id||''#''||To_Char(B.Day_Req, ''dd-mm-yyyy'')||''#''||B.Pediod_Code = l_id_pk;',
+'         EXCEPTION',
+'            WHEN OTHERS THEN',
+'               l_nr_hours:= NULL;',
+'         END;              ',
+'         --INSERT INTO test VALUES(''Cancel days for 2-: l_type_code=''||l_type_code||'', l_day_req=''||l_day_req||'', l_period_code=''||l_period_code||'', l_nr_hours=''||l_nr_hours);',
+'         --COMMIT;         ',
+'         --',
+'         FOR r_crs IN (SELECT DISTINCT h.id, d.type_code',
+'                         FROM hc_requests h,',
+'                              Hc_Request_Detail d',
+'                        WHERE h.req_type             = ''C''',
+'                          AND TRUNC(h.date_created)  = TRUNC(SYSDATE)',
+'                          AND d.req_id               = h.id',
+'                          AND d.company_id           = l_company_id',
+'                          AND d.user_id              = l_user_id',
+'                          AND d.type_code            = l_type_code',
+'                          AND d.day_req              = l_day_req',
+'                          AND d.pediod_code          = l_period_code',
+'                          AND d.status_code          = ''P'' -- ''C''',
+'                          AND d.NR_HOURS_AM          = l_nr_hours',
+'                          AND d.NR_HOURS_PM          = l_nr_hours',
+'                          AND d.HR_APPROVED          = ''N''',
+'                      )',
+'         LOOP',
+'            l_req_lists.EXTEND;',
+'            l_req_lists(l_req_lists.LAST):= r_crs.id;',
+'             v_request_code := r_crs.type_code;',
+'            --INSERT INTO test VALUES(''Cancel days for 3-: l_type_code=''||l_type_code||'', l_day_req=''||l_day_req||'', l_period_code=''||l_period_code||'', l_nr_hours=''||l_nr_hours||'', req_id=''||r_crs.id);',
+'            --COMMIT;         ',
+'         END LOOP;',
+'      END IF;',
+'   END LOOP;  ',
+'   --',
+'   IF l_req_lists.COUNT <> 0',
+'   THEN',
+'      l_cnt:= l_req_lists.COUNT;',
+'      --INSERT INTO test VALUES(''Cancel days for 4-: l_req_lists.COUNT=''||l_cnt);',
+'      --COMMIT; ',
+'      --        ',
+'      FOR i IN l_req_lists.FIRST .. l_req_lists.LAST',
+'      LOOP',
+'         l_req_id:= l_req_lists(i);',
+'         --INSERT INTO test VALUES(''Cancel days for 5-: l_req_lists.COUNT=''||l_cnt||'', l_req_id=''||l_req_id);',
+'         --COMMIT; ',
+'         -- :P43_REQUEST_ID:= l_req_id;',
+'      END LOOP;',
+'   END IF;',
+'   ',
+'   IF :P43_REQUEST_ID IS NULL',
+'   THEN',
+'      if (v_request_code = ''I'') Then',
+'        Select listagg(EMAIL_ADDRESS, '', '') INTO v_notification_email from HC_ILLNESS_APPROVAL_HR where IS_active= ''Y'';',
+'        Hc_Mail_Pck.SendMail(''ILLNESS_CANC_CONFIRM_SUBMIT'',l_req_id,Hc_Mail_Pck.UserMailAddress);',
+'        Hc_Mail_Pck.SendMail(''ILLNESS_CANC_INFORM_HR'',l_req_id,v_notification_email);',
+'      ELSE',
+'      -- Ida - 2016.10.11 - Added email confirmation',
+'      -- Add Mail Confirmation Here',
+'      Hc_Mail_Pck.SendMail(Hc_Mail_Pck.CancConfirmSubmitTemplate,l_req_id,Hc_Mail_Pck.UserMailAddress);',
+'      --INSERT INTO TEST VALUES (''Send Mail for New Canc Req Id:''||l_req_id||'' for USER, for template =''||Hc_Mail_Pck.CancConfirmSubmitTemplate||'', for: ''||Hc_Mail_Pck.UserMailAddress);',
+'      COMMIT;',
+'      -- Add Mail info for Manager here ...',
+'      Hc_Mail_Pck.SendMail(Hc_Mail_Pck.CancInformManagerTemplate,l_req_id,Hc_Mail_Pck.MgrMailAddress);',
+'      --INSERT INTO TEST VALUES (''Send Mail for New Canc Req Id:''||l_req_id||'' for MANAGER, for template=''||Hc_Mail_Pck.CancInformManagerTemplate||'', for: ''||Hc_Mail_Pck.MgrMailAddress);',
+'      COMMIT;',
+'      --',
+'      END IF;',
+'      :P43_REQUEST_ID:= l_req_id;      ',
+'   END IF;',
+'END;',
+''))
+,p_process_clob_language=>'PLSQL'
+,p_process_error_message=>'Error when sending confirmation emails!'
+,p_process_when=>'MULTI_ROW_DELETE'
+,p_process_when_type=>'REQUEST_EQUALS_CONDITION'
+,p_exec_cond_for_each_row=>'Y'
+,p_process_success_message=>'Confirmation emails successfully sent!'
+,p_internal_uid=>15200453692302270504
+,p_created_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224082733Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+end;
+/
 prompt --application/pages/page_00051
 begin
 wwv_flow_imp_page.create_page(
@@ -51219,11 +52473,11 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'ON'
 ,p_step_template=>wwv_flow_imp.id(88704037223348266)
 ,p_page_template_options=>'#DEFAULT#'
-,p_required_role=>wwv_flow_imp.id(21030240336835069257)
+,p_required_role=>wwv_flow_imp.id(867499576690344985)
 ,p_page_component_map=>'03'
 ,p_created_on=>wwv_flow_imp.dz('20220406110731Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20220331121357Z')
-,p_last_updated_by=>'ANDRAS.A.TOTH@ORACLE.COM'
+,p_last_updated_on=>wwv_flow_imp.dz('20261222154327Z')
+,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(37893443161605835990)
@@ -51249,6 +52503,8 @@ wwv_flow_imp_page.create_report_region(
 '      E.User_Id = Pr.User_Id AND',
 '      EN.User_Id = E.User_Id',
 '      and EN.Mgr_USER_Id = :APP_USER)',
+'    OR ',
+'   (UPPER(:APP_USER) IN (Select UPPER(EMAIL_ADDRESS) from HC_ILLNESS_APPROVAL_HR where IS_active= ''Y'') )',
 ')',
 '  ORDER BY Day_Req, Pediod_Code',
 ''))
@@ -51262,10 +52518,12 @@ wwv_flow_imp_page.create_report_region(
 '   WHERE E.Company_Id = Pr.Company_Id AND',
 '      E.User_Id = Pr.User_Id AND',
 '      EN.User_Id = E.User_Id',
-'      and EN.Mgr_USER_Id = :APP_USER)'))
+'      and EN.Mgr_USER_Id = :APP_USER)',
+'     OR ',
+'   (UPPER(:APP_USER) IN (Select UPPER(EMAIL_ADDRESS) from HC_ILLNESS_APPROVAL_HR where IS_active= ''Y'') )'))
 ,p_display_condition_type=>'EXISTS'
 ,p_ajax_enabled=>'Y'
-,p_fixed_header=>'NONE'
+,p_ajax_items_to_submit=>'P119_REQ_ID'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(88761823561348295)
 ,p_query_num_rows=>10
@@ -51277,7 +52535,10 @@ wwv_flow_imp_page.create_report_region(
 ,p_break_type_flag=>'DEFAULT_BREAK_FORMATTING'
 ,p_csv_output=>'N'
 ,p_prn_output=>'N'
+,p_sort_null=>'L'
 ,p_plug_query_strip_html=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261222154327Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(37893443649947836044)
@@ -51285,6 +52546,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_alias=>'DAY_REQ'
 ,p_column_display_sequence=>3
 ,p_column_heading=>'Date : '
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -51293,6 +52555,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_alias=>'NR_HOURS_AM'
 ,p_column_display_sequence=>5
 ,p_column_heading=>'AM(Hrs) : '
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -51301,6 +52564,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_alias=>'NR_HOURS_PM'
 ,p_column_display_sequence=>6
 ,p_column_heading=>'PM(Hrs) : '
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -51313,6 +52577,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_display_as=>'TEXT_FROM_LOV_ESC'
 ,p_named_lov=>wwv_flow_imp.id(37891930234034161605)
 ,p_lov_show_nulls=>'NO'
+,p_derived_column=>'N'
 ,p_lov_display_extra=>'YES'
 ,p_include_in_export=>'Y'
 );
@@ -51322,6 +52587,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_alias=>'REASON'
 ,p_column_display_sequence=>8
 ,p_column_heading=>'Reason : '
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -51329,8 +52595,8 @@ wwv_flow_imp_page.create_report_columns(
 ,p_query_column_id=>1
 ,p_column_alias=>'REQ_ID'
 ,p_column_display_sequence=>1
-,p_column_heading=>'REQ_ID'
 ,p_hidden_column=>'Y'
+,p_derived_column=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(22351820585872790389)
@@ -51341,6 +52607,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_display_as=>'TEXT_FROM_LOV_ESC'
 ,p_named_lov=>wwv_flow_imp.id(37892205639360253209)
 ,p_lov_show_nulls=>'YES'
+,p_derived_column=>'N'
 ,p_lov_display_extra=>'YES'
 ,p_include_in_export=>'Y'
 );
@@ -51354,6 +52621,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_display_as=>'TEXT_FROM_LOV_ESC'
 ,p_named_lov=>wwv_flow_imp.id(37901805084138968571)
 ,p_lov_show_nulls=>'NO'
+,p_derived_column=>'N'
 ,p_lov_display_extra=>'YES'
 ,p_include_in_export=>'Y'
 );
@@ -51418,7 +52686,7 @@ wwv_flow_imp_page.create_page(
 ,p_help_text=>'No help is available for this page.'
 ,p_page_component_map=>'01'
 ,p_created_on=>wwv_flow_imp.dz('20220406110731Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261210095121Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261222184851Z')
 ,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_report_region(
@@ -51452,6 +52720,9 @@ wwv_flow_imp_page.create_report_region(
 '      EN.Mgr_USER_Id = :P120_USER',
 'and EN.Mgr_USER_Id = :APP_USER',
 'and :P120_USER = :APP_USER',
+'and EXISTS(SELECT * FROM Hc_Request_Detail Rd ',
+'                   WHERE Rd.Req_Id = pr.Id AND ',
+'                    rd.type_code != ''I'')  -- SR 188338',
 ''))
 ,p_query_row_template=>wwv_flow_imp.id(88761823561348295)
 ,p_query_num_rows=>15
@@ -51466,6 +52737,8 @@ wwv_flow_imp_page.create_report_region(
 ,p_prn_output=>'N'
 ,p_sort_null=>'L'
 ,p_plug_query_strip_html=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261215171144Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(37892232747263542178)
@@ -51774,17 +53047,33 @@ wwv_flow_imp_page.create_page_process(
 '            WHERE ce.company_id = rd.company_id',
 '              AND ce.user_id = rd.user_id',
 '              AND e.mgr_user_id = :APP_USER',
-'       );',
+'       )',
+'       and not exists (',
+'            select 1 from hc_requests r',
+'            join hc_request_detail x on x.req_id = r.id',
+'            where r.id = rd.req_id',
+'           and x.type_code = ''I''',
+'        );',
+'',
+'        if sql%rowcount = 0 then',
+'            raise_application_error(-20075, ''No pending request was updated. Refresh the queue and try again.'');',
+'        end if;',
+'        ',
+'        Hc_Apex_Pck.PostApproval(',
+'            ReqId     => l_locked_id,',
+'            OldStatus => Hc_Requests_Pck.DayPendingStatus,',
+'            NewStatus => :STATUS_CODE',
+'        );',
 'END;',
 '',
 '        '))
 ,p_process_clob_language=>'PLSQL'
 ,p_process_error_message=>'Unable to process update.'
 ,p_process_when_button_id=>wwv_flow_imp.id(37892233058684542194)
-,p_process_success_message=>'#MRU_COUNT# Request(s) processed.'
+,p_process_success_message=>'Request(s) processed.'
 ,p_internal_uid=>13300950377150506201
 ,p_created_on=>wwv_flow_imp.dz('20261210095013Z')
-,p_updated_on=>wwv_flow_imp.dz('20261210095013Z')
+,p_updated_on=>wwv_flow_imp.dz('20261222184851Z')
 ,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 ,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
@@ -52058,8 +53347,8 @@ wwv_flow_imp_page.create_page(
 ,p_required_role=>wwv_flow_imp.id(21030254135951073457)
 ,p_page_component_map=>'01'
 ,p_created_on=>wwv_flow_imp.dz('20220406110731Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20220331121357Z')
-,p_last_updated_by=>'ANDRAS.A.TOTH@ORACLE.COM'
+,p_last_updated_on=>wwv_flow_imp.dz('20261224083011Z')
+,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(37892843440118614920)
@@ -52088,6 +53377,7 @@ wwv_flow_imp_page.create_report_region(
 '      User_Id = :P123_USER_ID AND',
 '      To_Char(Day_Req, ''YYYY'') = :P123_YEAR AND',
 '      Status_Code =''A''',
+'      and type_code != ''I''',
 '      and (User_id = :APP_USER or hc_auth_pkg.is_HR(:APP_USER)=''Y'')',
 'order by "DAY_REQ", "DESCRIPTION"',
 '',
@@ -52096,7 +53386,6 @@ wwv_flow_imp_page.create_report_region(
 ,p_display_when_cond2=>'SQL'
 ,p_display_condition_type=>'EXPRESSION'
 ,p_ajax_enabled=>'Y'
-,p_fixed_header=>'NONE'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(88761823561348295)
 ,p_query_num_rows=>10
@@ -52110,6 +53399,8 @@ wwv_flow_imp_page.create_report_region(
 ,p_prn_output=>'N'
 ,p_sort_null=>'L'
 ,p_plug_query_strip_html=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261224083011Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(37892847847640614980)
@@ -52529,6 +53820,9 @@ wwv_flow_imp_page.create_page_process(
 '  j               NUMBER;',
 '  --',
 '  l_cnt           NUMBER;',
+'  v_request_code varchar2(10);',
+'  v_notification_email VARCHAR2(30000);',
+'',
 'BEGIN',
 '   l_user_id   := :P123_USER_ID;',
 '   l_company_id:= :P123_COMPANY_ID;',
@@ -52566,7 +53860,7 @@ wwv_flow_imp_page.create_page_process(
 '         --INSERT INTO test VALUES(''Cancel days for 2-: l_type_code=''||l_type_code||'', l_day_req=''||l_day_req||'', l_period_code=''||l_period_code||'', l_nr_hours=''||l_nr_hours);',
 '         --COMMIT;         ',
 '         --',
-'         FOR r_crs IN (SELECT DISTINCT h.id',
+'         FOR r_crs IN (SELECT DISTINCT h.id, d.type_code',
 '                         FROM hc_requests h,',
 '                              Hc_Request_Detail d',
 '                        WHERE h.req_type             = ''C''',
@@ -52585,6 +53879,7 @@ wwv_flow_imp_page.create_page_process(
 '         LOOP',
 '            l_req_lists.EXTEND;',
 '            l_req_lists(l_req_lists.LAST):= r_crs.id;',
+'             v_request_code := r_crs.type_code;',
 '            --INSERT INTO test VALUES(''Cancel days for 3-: l_type_code=''||l_type_code||'', l_day_req=''||l_day_req||'', l_period_code=''||l_period_code||'', l_nr_hours=''||l_nr_hours||'', req_id=''||r_crs.id);',
 '            --COMMIT;         ',
 '         END LOOP;',
@@ -52608,6 +53903,11 @@ wwv_flow_imp_page.create_page_process(
 '   ',
 '   IF :P123_REQUEST_ID IS NULL',
 '   THEN',
+'      if (v_request_code = ''I'') Then',
+'        Select listagg(EMAIL_ADDRESS, '', '') INTO v_notification_email from HC_ILLNESS_APPROVAL_HR where IS_active= ''Y'';',
+'        Hc_Mail_Pck.SendMail(''ILLNESS_CANC_CONFIRM_SUBMIT'',l_req_id,Hc_Mail_Pck.UserMailAddress);',
+'        Hc_Mail_Pck.SendMail(''ILLNESS_CANC_INFORM_HR'',l_req_id,v_notification_email);',
+'      ELSE',
 '      -- Ida - 2016.10.11 - Added email confirmation',
 '      -- Add Mail Confirmation Here',
 '      Hc_Mail_Pck.SendMail(Hc_Mail_Pck.CancConfirmSubmitTemplate,l_req_id,Hc_Mail_Pck.UserMailAddress);',
@@ -52618,6 +53918,7 @@ wwv_flow_imp_page.create_page_process(
 '      --INSERT INTO TEST VALUES (''Send Mail for New Canc Req Id:''||l_req_id||'' for MANAGER, for template=''||Hc_Mail_Pck.CancInformManagerTemplate||'', for: ''||Hc_Mail_Pck.MgrMailAddress);',
 '      COMMIT;',
 '      --',
+'      END IF;',
 '      :P123_REQUEST_ID:= l_req_id;      ',
 '   END IF;',
 'END;',
@@ -52629,6 +53930,8 @@ wwv_flow_imp_page.create_page_process(
 ,p_exec_cond_for_each_row=>'Y'
 ,p_process_success_message=>'Confirmation emails successfully sent!'
 ,p_internal_uid=>23083236127613085509
+,p_updated_on=>wwv_flow_imp.dz('20261222185544Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 end;
 /
@@ -56967,8 +58270,8 @@ wwv_flow_imp_page.create_page(
 ,p_required_role=>wwv_flow_imp.id(21030158973753043788)
 ,p_page_component_map=>'10'
 ,p_created_on=>wwv_flow_imp.dz('20220406110732Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20180424072212Z')
-,p_last_updated_by=>'ANDRAS.A.TOTH@ORACLE.COM'
+,p_last_updated_on=>wwv_flow_imp.dz('20261224083600Z')
+,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(37892556940557891916)
@@ -57145,8 +58448,63 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_condition_type=>'FUNCTION_BODY'
 );
 wwv_flow_imp_page.create_page_button(
- p_id=>wwv_flow_imp.id(37893635356377641991)
+ p_id=>wwv_flow_imp.id(1232618469735477680)
 ,p_button_sequence=>40
+,p_button_plug_id=>wwv_flow_imp.id(37892556940557891916)
+,p_button_name=>'CANCEL_ILLNESS_BOOKED_DAYS'
+,p_static_id=>'cancel-illness-booked-days'
+,p_button_action=>'REDIRECT_PAGE'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>wwv_flow_imp.id(88789685652348314)
+,p_button_image_alt=>'Cancel Illness Days'
+,p_button_position=>'BOTTOM'
+,p_button_alignment=>'LEFT'
+,p_button_redirect_url=>'f?p=&APP_ID.:43:&SESSION.::&DEBUG.:RP,43:P43_YEAR,P43_COMPANY_ID,P43_USER_ID:&P305_YEAR.,&P305_COMPANY_ID.,&P305_USER_ID.'
+,p_warn_on_unsaved_changes=>null
+,p_button_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'DECLARE',
+'   l_is_hr   INTEGER:= 0;',
+'   l_is_emp  INTEGER:= 0;',
+'BEGIN',
+'   -- we check if the application''s user is a HR people',
+'   SELECT COUNT(1)',
+'     INTO l_is_hr',
+'     FROM HC_GRANTED_ROLES r',
+'    WHERE USER_ID    = V(''APP_USER'')',
+'      AND ROLE_CODE  = ''HR''',
+'      AND NOT EXISTS (SELECT 1 -- added for HR LU people',
+'                        FROM SYSTEM_PARAMETER p',
+'                       WHERE NAME = ''IS_HR_LU''',
+'                         AND INSTR(CURRENT_VALUE,''[''||r.USER_ID||'']'') <> 0',
+'                     );',
+'      ',
+'   -- we check if the employee wants to use the application as a simple employee',
+'   IF :P305_USER_ID = V(''APP_USER'')',
+'   THEN ',
+'      SELECT COUNT(1)',
+'        INTO l_is_emp',
+'        FROM HC_GRANTED_ROLES',
+'       WHERE USER_ID    = :P305_USER_ID',
+'         AND ROLE_CODE  = ''EMP'';',
+'   END IF;',
+'      ',
+'   IF :P305_CREATE_REQ = ''Y'' AND :P305_USER_ID IS NOT NULL AND :P305_COMPANY_ID IS NOT NULL AND (l_is_hr <> 0 OR l_is_emp <> 0)',
+'   THEN',
+'      RETURN TRUE;',
+'   ELSE',
+'      RETURN FALSE;',
+'   END IF;',
+'END;'))
+,p_button_condition2=>'PLSQL'
+,p_button_condition_type=>'FUNCTION_BODY'
+,p_created_on=>wwv_flow_imp.dz('20261224083204Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224083600Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(37893635356377641991)
+,p_button_sequence=>50
 ,p_button_plug_id=>wwv_flow_imp.id(37892556940557891916)
 ,p_button_name=>'NEW_OVT_REQUEST'
 ,p_static_id=>'new-ovt-request'
@@ -57193,6 +58551,8 @@ wwv_flow_imp_page.create_page_button(
 'END;'))
 ,p_button_condition2=>'PLSQL'
 ,p_button_condition_type=>'FUNCTION_BODY'
+,p_updated_on=>wwv_flow_imp.dz('20261224083204Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(37892557354886905263)
@@ -57246,7 +58606,7 @@ wwv_flow_imp_page.create_page_button(
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(128187191982293312)
-,p_button_sequence=>60
+,p_button_sequence=>70
 ,p_button_plug_id=>wwv_flow_imp.id(37892556940557891916)
 ,p_button_name=>'REFRESH'
 ,p_static_id=>'refresh'
@@ -57258,10 +58618,12 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_alignment=>'LEFT'
 ,p_warn_on_unsaved_changes=>null
 ,p_icon_css_classes=>'fa-refresh fa-spin'
+,p_updated_on=>wwv_flow_imp.dz('20261224083204Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(37952580633482480276)
-,p_button_sequence=>50
+,p_button_sequence=>60
 ,p_button_plug_id=>wwv_flow_imp.id(37892556940557891916)
 ,p_button_name=>'WORKING_SCHEME'
 ,p_static_id=>'working-scheme'
@@ -57320,6 +58682,8 @@ wwv_flow_imp_page.create_page_button(
 'END;'))
 ,p_button_condition2=>'PLSQL'
 ,p_button_condition_type=>'FUNCTION_BODY'
+,p_updated_on=>wwv_flow_imp.dz('20261224083204Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_branch(
  p_id=>wwv_flow_imp.id(37892579343045554005)
@@ -57540,6 +58904,36 @@ wwv_flow_imp_page.create_page_da_action(
 ,p_affected_region_id=>wwv_flow_imp.id(37892433847469109428)
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'js_code', 'location.reload();')).to_clob
+);
+wwv_flow_imp_page.create_page_da_event(
+ p_id=>wwv_flow_imp.id(1232618678379477682)
+,p_name=>'refresh after illness close cancel_days'
+,p_static_id=>'refresh-after-illness-close-cancel-days'
+,p_event_sequence=>190
+,p_triggering_element_type=>'BUTTON'
+,p_triggering_button_id=>wwv_flow_imp.id(1232618469735477680)
+,p_bind_type=>'bind'
+,p_execution_type=>'IMMEDIATE'
+,p_bind_event_type=>'click'
+,p_created_on=>wwv_flow_imp.dz('20261224083600Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224083600Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(1232618762485477683)
+,p_event_id=>wwv_flow_imp.id(1232618678379477682)
+,p_event_result=>'TRUE'
+,p_action_sequence=>10
+,p_execute_on_page_init=>'N'
+,p_static_id=>'native-javascript-code'
+,p_action=>'NATIVE_JAVASCRIPT_CODE'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'js_code', 'location.reload();')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261224083600Z')
+,p_updated_on=>wwv_flow_imp.dz('20261224083600Z')
+,p_created_by=>'PRAGYA.KAPOOR@ORACLE.COM'
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(37892964244110605394)
@@ -77690,8 +79084,8 @@ wwv_flow_imp_page.create_page(
 ,p_dialog_resizable=>'Y'
 ,p_page_component_map=>'01'
 ,p_created_on=>wwv_flow_imp.dz('20220406110738Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20241114120152Z')
-,p_last_updated_by=>'BHUVI.CHAUHAN@ORACLE.COM'
+,p_last_updated_on=>wwv_flow_imp.dz('20261222100546Z')
+,p_last_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(38019176260722938481)
@@ -77760,7 +79154,6 @@ wwv_flow_imp_page.create_report_region(
 '  WHERE Collection_Name = Hc_Apex_Pck.GetDetailCollectionName',
 ''))
 ,p_ajax_enabled=>'Y'
-,p_fixed_header=>'PAGE'
 ,p_lazy_loading=>false
 ,p_query_row_template=>wwv_flow_imp.id(88761823561348295)
 ,p_query_num_rows=>100
@@ -77773,6 +79166,7 @@ wwv_flow_imp_page.create_report_region(
 ,p_break_type_flag=>'DEFAULT_BREAK_FORMATTING'
 ,p_csv_output=>'N'
 ,p_prn_output=>'N'
+,p_sort_null=>'L'
 ,p_plug_query_strip_html=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -77780,11 +79174,9 @@ wwv_flow_imp_page.create_report_columns(
 ,p_query_column_id=>7
 ,p_column_alias=>'ALLOWED_PERIODS'
 ,p_column_display_sequence=>7
-,p_column_heading=>'Allowed Periods'
 ,p_hidden_column=>'Y'
-,p_display_when_condition=>'P1600_UNIT_CODE'
-,p_display_when_condition2=>'D'
 ,p_lov_show_nulls=>'NO'
+,p_derived_column=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(126628506315054735)
@@ -77796,6 +79188,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_display_when_condition=>'P1600_UNIT_CODE'
 ,p_display_when_condition2=>'H'
 ,p_lov_show_nulls=>'NO'
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -77803,7 +79196,6 @@ wwv_flow_imp_page.create_report_columns(
 ,p_query_column_id=>1
 ,p_column_alias=>'CHECK$01'
 ,p_column_display_sequence=>1
-,p_column_heading=>'&nbsp;'
 ,p_hidden_column=>'Y'
 ,p_display_as=>'CHECKBOX'
 ,p_derived_column=>'Y'
@@ -77820,6 +79212,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_display_as=>'WITHOUT_MODIFICATION'
 ,p_lov_show_nulls=>'NO'
 ,p_cattributes=>'READONLY'
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -77832,6 +79225,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_display_when_condition=>'P1600_UNIT_CODE'
 ,p_display_when_condition2=>'H'
 ,p_lov_show_nulls=>'NO'
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -77842,6 +79236,7 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_heading=>'Requested Day :'
 ,p_display_as=>'WITHOUT_MODIFICATION'
 ,p_lov_show_nulls=>'NO'
+,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
 wwv_flow_imp_page.create_report_columns(
@@ -77849,10 +79244,10 @@ wwv_flow_imp_page.create_report_columns(
 ,p_query_column_id=>4
 ,p_column_alias=>'REQUEST_TYPE'
 ,p_column_display_sequence=>4
-,p_column_heading=>'Type :'
 ,p_hidden_column=>'Y'
 ,p_display_as=>'WITHOUT_MODIFICATION'
 ,p_lov_show_nulls=>'NO'
+,p_derived_column=>'N'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(126627392596054734)
@@ -77881,8 +79276,8 @@ wwv_flow_imp_page.create_report_columns(
 ,p_query_column_id=>2
 ,p_column_alias=>'SEQ_ID'
 ,p_column_display_sequence=>2
-,p_column_heading=>'Seq Id'
 ,p_hidden_column=>'Y'
+,p_derived_column=>'N'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(38019176466609940191)
@@ -77911,18 +79306,18 @@ wwv_flow_imp_page.create_page_plug(
 ,p_static_id=>'submit'
 ,p_parent_plug_id=>wwv_flow_imp.id(38019197064268608644)
 ,p_region_template_options=>'#DEFAULT#:t-Region--noPadding:t-Region--removeHeader js-removeLandmark:t-Region--noBorder:t-Region--scrollBody'
-,p_escape_on_http_output=>'N'
 ,p_plug_template=>wwv_flow_imp.id(88737550586348282)
 ,p_plug_display_sequence=>10
 ,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_item_display_point=>'ABOVE'
+,p_location=>null
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<div class=hcWizardWelcomeText>',
 '<table>',
 '<tr>',
 '<td>',
 '',
-'Click on Submit to finish and submit your request to your manager for approval. <br>',
+'Click on Submit to finish and submit your request for approval. <br>',
 'You will receive a mail confirmation after final approval of your request.   ',
 '</td>',
 '<td>',
@@ -77940,6 +79335,8 @@ wwv_flow_imp_page.create_page_plug(
   'expand_shortcuts', 'N',
   'output_as', 'HTML',
   'show_line_breaks', 'N')).to_clob
+,p_updated_on=>wwv_flow_imp.dz('20261215154910Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(38019176068209931316)
@@ -77947,11 +79344,11 @@ wwv_flow_imp_page.create_page_plug(
 ,p_static_id=>'welcome'
 ,p_parent_plug_id=>wwv_flow_imp.id(38019175856089927905)
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
-,p_escape_on_http_output=>'N'
 ,p_plug_template=>wwv_flow_imp.id(88737550586348282)
 ,p_plug_display_sequence=>115
 ,p_plug_display_point=>'SUB_REGIONS'
 ,p_plug_item_display_point=>'ABOVE'
+,p_location=>null
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '<div class=hcWizardWelcomeText> ',
 '<table>',
@@ -77961,7 +79358,7 @@ wwv_flow_imp_page.create_page_plug(
 'You will be prompted for a holiday type and period.<br>',
 'A list of days (with AM/PM periods) will be generated based on your input. <br>',
 'Please review this list carefully before submitting your request.<br>',
-'When submitted your request will be sent to your manager for approval.  ',
+'When submitted your request will be sent for approval.  ',
 '</td>',
 '<td>',
 '<img id="P1600_LOGO_W" class="hc_wizard_logo" src="#WORKSPACE_IMAGES#theme/stock_briefcase.png">',
@@ -77979,6 +79376,8 @@ wwv_flow_imp_page.create_page_plug(
   'expand_shortcuts', 'N',
   'output_as', 'HTML',
   'show_line_breaks', 'N')).to_clob
+,p_updated_on=>wwv_flow_imp.dz('20261222100546Z')
+,p_updated_by=>'PRAGYA.KAPOOR@ORACLE.COM'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(126629349577054735)

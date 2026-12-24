@@ -3,7 +3,7 @@ create or replace PACKAGE BODY  "HC_APEX_PCK" IS
 -- Changes:
 -- 2018-04-20 - András - APEX_UPGRADE
 -- 2019-03-06 - András - adding Special Day for recup type requests.
-
+-- 2026-12-16 - Pragya - SR 188338: illness emails should be sent to HR (CreateRequestFromCollection, PostApproval)
   ---------------------------------------------------------------------------------------------------------------------
 
   PROCEDURE ProcessMsg(theMsgList Hc_Requests_Pck.MsgList)IS
@@ -288,17 +288,39 @@ create or replace PACKAGE BODY  "HC_APEX_PCK" IS
 
     NewId       Hc_Requests.Id%TYPE;
     theInterval DateInterval;
+    v_notification_email VARCHAR2(30000);
+    v_request_code varchar2(10);
+    l_total      number;
+    l_illness    number;
+
   BEGIN
     IF(Apex_Collection.Collection_Member_Count(Hc_Apex_Pck.GetDetailCollectionName)>0)THEN
+     if RequestType = Hc_Requests_Pck.RequestType then
+        select count(*), count(case when c001 = 'I' then 1 end)
+          into l_total, l_illness
+          from apex_collections
+         where collection_name = Hc_Apex_Pck.GetDetailCollectionName;
+
+        if l_illness > 0 and l_illness < l_total then
+            raise_application_error(-20001, 'Submit illness and other leave in separate requests.' );
+        end if;
+      end if;
       theInterval := GetInterval;
       NewId := Hc_Requests_Pck.CreateRequest(theInterval.StartDate, theInterval.EndDate, RequestType);
       FOR i IN GetCollection(Hc_Apex_Pck.GetDetailCollectionName) LOOP
-        Hc_Requests_Pck.CreateRequestDetail(NewId, CompanyId, UserId, i.Request_Type, i.Requested_Day , i.Period_Code, i.Nr_Hours_AM, i.Nr_Hours_PM, i.Replace_Day);
+           v_request_code := i.Request_Type;
+           Hc_Requests_Pck.CreateRequestDetail(NewId, CompanyId, UserId, i.Request_Type, i.Requested_Day , i.Period_Code, i.Nr_Hours_AM, i.Nr_Hours_PM, i.Replace_Day);
       END LOOP;
       Commit;
       Apex_Collection.Truncate_Collection(Hc_Apex_Pck.GetDetailCollectionName);
-      Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmSubmitTemplate,NewId,Hc_Mail_Pck.UserMailAddress);
-      Hc_Mail_Pck.SendMail(Hc_Mail_Pck.InformManagerTemplate,NewId,Hc_Mail_Pck.MgrMailAddress);
+      if (v_request_code = 'I') Then
+        Select listagg(EMAIL_ADDRESS, ', ') INTO v_notification_email from HC_ILLNESS_APPROVAL_HR where IS_active= 'Y';
+        Hc_Mail_Pck.SendMail('ILL_SUBMITTED',NewId,Hc_Mail_Pck.UserMailAddress);
+        Hc_Mail_Pck.SendMail('INFORM_HR' , NewId, v_notification_email);
+      else
+        Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmSubmitTemplate,NewId,Hc_Mail_Pck.UserMailAddress);
+        Hc_Mail_Pck.SendMail(Hc_Mail_Pck.InformManagerTemplate,NewId,Hc_Mail_Pck.MgrMailAddress);
+      END IF;
       Commit;
     END IF;
   END;
@@ -339,10 +361,20 @@ create or replace PACKAGE BODY  "HC_APEX_PCK" IS
                          NewStatus Hc_Request_Detail.Status_Code%TYPE)IS
   -- Variables
      l_cnt       INTEGER;
+     v_type_Code varchar2(100);
   BEGIN
+  select CASE
+           WHEN MIN(CASE WHEN d.type_code = 'I' THEN 1 ELSE 0
+                    END) = 1 THEN 'I' ELSE 'els' END into v_type_Code
+      from hc_request_detail d join hc_requests r on r.id = d.req_id
+        where d.req_id = ReqId;
     IF(OldStatus = Hc_Requests_Pck.DayPendingStatus)THEN
       IF(NewStatus = Hc_Requests_Pck.DayApprovedStatus)THEN
-        Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmAcceptTemplate, ReqId, Hc_Mail_Pck.UserMailAddress);
+            IF v_type_code = 'I' THEN
+                Hc_Mail_Pck.SendMail('ILLNESS_CONFIRM_ACCEPT', ReqId, Hc_Mail_Pck.UserMailAddress);
+            ELSE
+                Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmAcceptTemplate, ReqId, Hc_Mail_Pck.UserMailAddress);
+            END IF;
         -- add a check so only relevant mails are sent to allocation desk (consulting)
         -- check if the user is from the Cost Allocation Desk Group
         SELECT COUNT(1)
@@ -360,10 +392,18 @@ create or replace PACKAGE BODY  "HC_APEX_PCK" IS
         -- send the email only if needed
         IF l_cnt <> 0
         THEN
-           Hc_Mail_Pck.SendMail(Hc_Mail_Pck.InformAllocTemplate, ReqId, Hc_Mail_Pck.AllocDeskMailAddress);
+            IF v_type_code = 'I' THEN
+                Hc_Mail_Pck.SendMail('ILLNESS_INFORM_ALLOC', ReqId, Hc_Mail_Pck.AllocDeskMailAddress);
+            ELSE
+                Hc_Mail_Pck.SendMail(Hc_Mail_Pck.InformAllocTemplate, ReqId, Hc_Mail_Pck.AllocDeskMailAddress);
+            END IF;
         END IF;
       ELSIF(NewStatus = Hc_Requests_Pck.DayRejectedStatus)THEN
-        Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmRejectTemplate, ReqId ,Hc_Mail_Pck.UserMailAddress);
+           IF v_type_code = 'I' THEN
+                Hc_Mail_Pck.SendMail('ILLNESS_CONFIRM_REJECT', ReqId ,Hc_Mail_Pck.UserMailAddress);
+           ELSE
+                Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmRejectTemplate, ReqId ,Hc_Mail_Pck.UserMailAddress);
+           END IF;
       END IF;
     END IF;
   END;

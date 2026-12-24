@@ -1041,6 +1041,7 @@ create or replace PACKAGE BODY  "HC_REQUESTS_PCK" IS
     theId          Hc_Pending_Requests_Vw.Id%TYPE;
     theDetails     Hc_Requests_Pck.RequestDetails;
     RequestDetails Hc_Requests_Pck.DaylistLookup;
+    v_notification_email VARCHAR2(30000);
 
   BEGIN
     theId := Hc_Requests_Pck.CreateRequest(StartDate, EndDate, RequestType);
@@ -1057,9 +1058,14 @@ create or replace PACKAGE BODY  "HC_REQUESTS_PCK" IS
       END IF;
     END LOOP;
     RequestDetails := Hc_Requests_Pck.GetRequestDetails(theId);
-    Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmSubmitTemplate,theId,RequestDetails, Hc_Mail_Pck.UserMailAddress);
-    Hc_Mail_Pck.SendMail(Hc_Mail_Pck.InformManagerTemplate,theId,RequestDetails, Hc_Mail_Pck.MgrMailAddress);
-    --ApproveRequest(theId);
+    if TypeCode = 'I' THEN
+        Select listagg(EMAIL_ADDRESS, ', ') INTO v_notification_email from HC_ILLNESS_APPROVAL_HR where IS_active= 'Y';
+        Hc_Mail_Pck.SendMail('ILL_SUBMITTED',theId,RequestDetails, Hc_Mail_Pck.UserMailAddress);
+        Hc_Mail_Pck.SendMail('INFORM_HR',theId,RequestDetails, v_notification_email);
+    ELSE
+        Hc_Mail_Pck.SendMail(Hc_Mail_Pck.ConfirmSubmitTemplate,theId,RequestDetails, Hc_Mail_Pck.UserMailAddress);
+        Hc_Mail_Pck.SendMail(Hc_Mail_Pck.InformManagerTemplate,theId,RequestDetails, Hc_Mail_Pck.MgrMailAddress);
+    END IF;--ApproveRequest(theId);
   END;
   ---------------------------------------------------------------------------------------------------------------------
 

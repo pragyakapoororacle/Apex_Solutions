@@ -8,5 +8,6 @@
                    Me.Code = Ma.Menu_Entry_Code AND 
                    Me.Menu_Code = 'HC_MANAGEMENT' AND 
                    Me.Available = 'Y'
-                    
-                 );
+                    AND ( DISPLAY_LABEL != 'Pending Illness Requests' OR  EXISTS (
+                        SELECT 1 FROM HC_ILLNESS_APPROVAL_HR Hr WHERE UPPER(TRIM(Hr.EMAIL_ADDRESS)) = UPPER(TRIM(Gr.User_Id)))    
+                 ));
